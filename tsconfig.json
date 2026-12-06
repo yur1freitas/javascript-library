@@ -1,0 +1,40 @@
+{
+    "$schema": "https://json.schemastore.org/tsconfig",
+    "display": "base",
+    "compilerOptions": {
+        "lib": ["ESNext"],
+        "module": "esnext",
+        "target": "esnext",
+        "isolatedModules": true,
+        "esModuleInterop": true,
+        "moduleDetection": "force",
+        "moduleResolution": "bundler",
+        "allowJs": true,
+        "skipLibCheck": true,
+        "allowImportingTsExtensions": false,
+        "allowSyntheticDefaultImports": true,
+        "forceConsistentCasingInFileNames": true,
+        "resolveJsonModule": true,
+
+        "strict": true,
+        "noEmit": true,
+        "composite": false,
+        "incremental": false,
+        "inlineSources": false,
+        "preserveWatchOutput": true,
+
+        "noImplicitAny": true,
+        "noUnusedLocals": true,
+        "strictNullChecks": true,
+        "noUnusedParameters": true,
+        "noFallthroughCasesInSwitch": true,
+
+        "types": ["node"],
+
+        "paths": {
+            "~/*": ["./src/*"]
+        }
+    },
+    "include": ["src", "__test__", "__mocks__"],
+    "exclude": ["**/out/**", "**/dist/**", "**/node_modules/**"]
+}

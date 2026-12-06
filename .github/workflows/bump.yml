@@ -1,0 +1,70 @@
+name: Bump Version
+
+on:
+    workflow_dispatch:
+        inputs:
+            name:
+                description: 'Update Type'
+                required: true
+                type: choice
+                options:
+                    - major
+                    - minor
+                    - patch
+
+concurrency:
+    group: bump-version
+    cancel-in-progress: false
+
+jobs:
+    bump:
+        environment: release
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: write
+        env:
+            MISE_ENV: ci
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  ref: main
+
+            - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+              with:
+                  install: true
+                  cache: false
+
+            - name: Install Dependencies
+              run: |
+                  mise trust mise.toml
+                  mise install --locked
+
+            - name: Bump Version
+              env:
+                  BUMP_TYPE: ${{ inputs.name }}
+              run: |
+                  case "$BUMP_TYPE" in
+                    major|minor|patch)
+                      ;;
+                    *)
+                      echo "::error::Invalid version bump type"
+                      exit 1
+                      ;;
+                  esac
+
+            - name: Commit, Tag and Push
+              env:
+                  BUMP_TYPE: ${{ inputs.name }}
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+                  aube version "$BUMP_TYPE" -m "chore: v%s"
+
+                  version=$(aube version)
+                  tag="v$version"
+
+                  git push --atomic origin HEAD:main "refs/tags/$tag"

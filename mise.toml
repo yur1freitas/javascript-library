@@ -1,0 +1,6 @@
+[settings]
+minimum_release_age = "7d"
+
+[tools]
+aube = "2.11.3"
+node = "26.14.0"

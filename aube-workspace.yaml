@@ -1,0 +1,14 @@
+paranoid: true
+minimumReleaseAge: 10080 # 7 dias
+
+catalogMode: prefer
+catalog:
+    vite-plus: ^1.9.0
+    git-cliff: ^2.14.2
+    typescript: ^7.0.2
+
+catalogs:
+    types:
+        '@types/node': ^26.6.11
+    test:
+        '@vitest/coverage-v8': ^5.1.2

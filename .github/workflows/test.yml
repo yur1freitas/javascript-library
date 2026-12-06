@@ -1,0 +1,29 @@
+name: 'Testing'
+on:
+    pull_request:
+        types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+    contents: read
+
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        env:
+            MISE_ENV: ci
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+            - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+              with:
+                  install: true
+                  cache: true
+                  cache_max_age_days: 1
+
+            - name: Install Dependencies
+              run: mise exec -- aube ci
+
+            - name: Run Tests
+              run: mise exec -- aube run test

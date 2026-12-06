@@ -1,0 +1,107 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": ["config:best-practices"],
+    "labels": ["⚙️ chore", "📦 deps"],
+    "commitMessagePrefix": "chore(deps):",
+    "commitMessageAction": "update",
+    "ignorePresets": ["security:minimumReleaseAgeNpm"],
+    "minimumReleaseAge": "7 days",
+    "prCreation": "immediate",
+    "vulnerabilityAlerts": {
+        "rangeStrategy": "bump",
+        "commitMessagePrefix": "fix(deps):",
+        "commitMessageSuffix": "[SECURITY]",
+        "enabled": true
+    },
+    "lockFileMaintenance": {
+        "enabled": true,
+        "commitMessageAction": "lock file maintenance"
+    },
+    "packageRules": [
+        {
+            "matchPackageNames": ["*"],
+            "enabled": false
+        },
+        {
+            "extends": ["packages:vitePlus"],
+            "enabled": true
+        },
+        {
+            "matchManagers": ["mise"],
+            "matchPackageNames": ["aube", "node"],
+            "enabled": true
+        },
+        {
+            "matchManagers": ["npm"],
+            "matchPackageNames": ["@types/node", "git-cliff", "typescript"],
+            "enabled": true
+        },
+        {
+            "matchManagers": ["github-actions"],
+            "matchPackageNames": [
+                "actions/checkout",
+                "jdx/mise-action",
+                "autofix-ci/action",
+                "orhun/git-cliff-action",
+                "softprops/action-gh-release",
+                "actions/dependency-review-action"
+            ],
+            "enabled": true
+        },
+        {
+            "matchDepNames": ["node", "@types/node"],
+            "matchUpdateTypes": ["minor", "patch"],
+            "groupName": "node (non-major)"
+        },
+        {
+            "matchDepNames": ["node", "@types/node"],
+            "matchUpdateTypes": ["major"],
+            "groupName": "node (major)"
+        },
+        {
+            "matchDepNames": ["@types/node"],
+            "allowedVersions": "<27" // Respeita o `engines` em package.json
+        },
+        {
+            "extends": ["packages:vitePlus"],
+            "matchUpdateTypes": ["minor", "patch"],
+            "groupName": "vite+ (non-major)"
+        },
+        {
+            "extends": ["packages:vitePlus"],
+            "matchUpdateTypes": ["major"],
+            "groupName": "vite+ (major)"
+        },
+        {
+            "matchManagers": ["github-actions"],
+            "matchUpdateTypes": ["minor", "patch", "digest"],
+            "groupName": "github-actions (non-major)"
+        },
+        {
+            "matchManagers": ["github-actions"],
+            "matchUpdateTypes": ["major"],
+            "groupName": "github-actions (major)"
+        },
+        // {
+        //     "matchDepTypes": ["engines"],
+        //     "matchDepNames": ["node"],
+        //     "rangeStrategy": "bump",
+        //     "enabled": true
+        // },
+        {
+            "matchDepTypes": ["devEngines.packageManager"],
+            "matchDepNames": ["aube"],
+            "rangeStrategy": "bump",
+            "enabled": true
+        },
+        {
+            "matchFileNames": ["aube-workspace.yaml"],
+            "rangeStrategy": "bump",
+            "enabled": true
+        },
+        {
+            "matchUpdateTypes": ["major"],
+            "dependencyDashboardApproval": true
+        }
+    ]
+}

@@ -1,0 +1,83 @@
+name: Build and Release
+
+on:
+    workflow_dispatch:
+    push:
+        tags:
+            - 'v*.*.*'
+
+jobs:
+    build:
+        if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            packages: write
+            # id-token: write
+        env:
+            # NPM_REGISTRY: https://registry.npmjs.org
+            GITHUB_REGISTRY: 'https://npm.pkg.github.com'
+            MISE_ENV: ci
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  fetch-depth: 0 # git-cliff precisa de todo o histórico e das tags
+
+            - name: Validate Release Tag
+              run: |
+                  semver_num='(0|[1-9][0-9]*)'
+                  semver_tag="^v${semver_num}\.${semver_num}\.${semver_num}$"
+
+                  if [[ "$GITHUB_REF_TYPE" != "tag" || ! "$GITHUB_REF_NAME" =~ $semver_tag ]]; then
+                    echo "::error::Release tag must use stable SemVer (vMAJOR.MINOR.PATCH), got ${GITHUB_REF_TYPE} '${GITHUB_REF_NAME}'"
+                    exit 1
+                  fi
+
+            - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5
+              with:
+                  install: true
+                  cache: false
+
+            - name: Install Dependencies
+              run: mise exec -- aube ci
+
+            - name: Build
+              run: mise exec -- aube build
+
+            - name: Pack
+              run: mise exec -- aube pack --pack-destination .pack
+
+            #             - name: Publish to NPM Registry
+            #               run: |
+            #                   mise exec -- aube publish --provenance --access public --registry $NPM_REGISTRY .pack/*
+
+            - name: Publish to Github Registry
+              run: |
+                  mise exec -- aube login --registry $GITHUB_REGISTRY
+                  mise exec -- aube publish --registry $GITHUB_REGISTRY .pack/*
+              env:
+                  AUBE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Release Notes
+              id: cliff
+              uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4
+              with:
+                  config: cliff.toml
+                  args: --latest --strip header
+              env:
+                  GIT_CLIFF_INCLUDE_PATH: src/**
+
+            - name: Create GitHub Release
+              id: release
+              uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+              with:
+                  tag_name: ${{ github.ref_name }}
+                  name: ${{ github.ref_name }}
+                  body: ${{ steps.cliff.outputs.content }}
+                  files: .pack/*
+                  draft: false
+                  prerelease: false
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

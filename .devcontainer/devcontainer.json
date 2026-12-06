@@ -1,0 +1,17 @@
+{
+    "name": "javascript-library",
+    "remoteUser": "dev",
+    "image": "ghcr.io/yur1freitas/devcontainers-base:2026.12.1",
+    "postCreateCommand": ["/bin/sh", ".devcontainer/postCreateCommand.sh"],
+    "customizations": {
+        "zed": {
+            "extensions": ["oxc", "tsgo"]
+        },
+        "vscode": {
+            "extensions": [
+                "ms-vscode-remote.remote-containers",
+                "voidzero.vite-plus-extension-pack"
+            ]
+        }
+    }
+}
